@@ -1,0 +1,310 @@
+--
+--
+--
+-- TUT1A.DATA
+--
+-- Base case for tutorials
+--
+-- 
+--
+-- 
+--
+--================================================================
+RUNSPEC
+
+
+TITLE
+3D 2-Phase
+
+
+
+--        Number of cells
+--       NX      NY      NZ
+--       --      --      --
+DIMENS
+5 5 3 /
+
+
+
+-- Phases
+OIL
+WATER
+
+
+
+-- Units
+FIELD
+
+
+-- Maximum well/connection/group values
+--     #wells  #cons/w  #grps  #wells/grp
+--     ------  -------  -----  ----------
+WELLDIMS
+2 3 2 1 /
+-- Maximum number of saturation (relative permeability) tables
+TABDIMS
+2 1 4 3 1 / 
+
+-- Unified output files
+UNIFOUT
+
+
+-- Simulation start date
+START
+1 JAN 2007 /
+
+
+
+
+
+--================================================================
+GRID
+
+
+-- Size of each cell in X, Y and Z directions
+DX
+75*500 /
+
+
+DY
+75*500 /
+
+
+DZ
+75*50 /
+
+
+
+--TVDSS of top layer only
+--         X1  X2     Y1  Y2     Z1  Z2
+--         --  --     --  --     --  --
+
+BOX
+1 5 1 5 1 1 /
+
+
+
+TOPS
+25*8000 /
+
+ENDBOX
+
+
+
+-- Permeability in X, Y and Z directions for each cell
+PERMX
+25*200 25*1000 25*200 /
+
+
+PERMY
+25*150 25*800 25*150 /
+
+
+PERMZ
+25*20 25*100 25*20 /
+
+
+-- Porosity of each cell
+PORO
+75*0.20 /
+
+
+-- Output file with geometry and rock properties (.INIT)
+INIT
+
+
+
+
+
+
+
+
+--================================================================
+PROPS
+
+
+-- Densities in lb/ft3
+--            Oil      Wat      Gas
+--            ---      ---      ---
+DENSITY
+49 63 0.01 /
+
+
+
+-- PVT data for dead oil
+--         P         Bo        Vis
+--       ----       ----      -----
+PVDO
+300  1.25 1.0
+800  1.20 1.1
+6000 1.15 2.0 /
+
+
+
+
+
+-- PVT data for water
+--         P         Bw        Cw          Vis      Viscosibility
+--       ----       ----      -----       -----     -------------
+PVTW
+4500 1.02 3.0E-06 0.8 0.0 /
+
+
+
+-- Rock compressibility
+--         P           Cr
+--       ----        -----
+ROCK
+4500 4e-06 /
+
+
+
+-- Water and oil rel perms & capillary pressures
+--         Sw       Krw      Kro      Pc
+--       -----     -----     ---     ----
+SWOF
+-- table for 1000mD
+0.15 0.0  0.9  4.0
+0.45 0.2  0.3  0.8
+0.68 0.4  0.1  0.2
+0.8  0.55 0.0  0.1 /
+
+
+
+
+-- table for 200mD
+0.25  0.0  0.9  9.0
+0.5   0.2  0.3  1
+0.7   0.4  0.1  0.45
+0.8   0.55 0.0  0.22 /
+    
+/
+
+--================================================================
+REGIONS
+
+SATNUM
+25*2 25*1 25*2 /
+
+
+
+
+--================================================================
+SOLUTION
+
+
+-- Initial equilibration conditions
+--        Datum   Pi@datum    WOC    Pc@WOC
+--        -----   --------   -----   ------
+EQUIL
+8075 4500 8500 0 / 
+
+
+-- Output to Restart file for t=0 (.UNRST)
+--     Restart file
+--     for init cond
+--     -------------
+RPTRST
+BASIC=2 /
+
+
+--================================================================
+SUMMARY
+
+
+-- Field average pressure
+FPR 
+-- Bottomhole pressure of all wells
+WBHP 
+/
+-- Field Oil Production Rate
+FOPR
+
+-- Field Water Production Rate
+FWPR 
+
+-- Field Oil Production Total
+FOPT 
+
+-- Field Water Production Total
+FWPT 
+
+-- Water cut in PROD
+WWCT 
+/
+
+-- CPU usage
+TCPU 
+
+-- Create Excel readable Run Summary file (.RSM)
+EXCEL
+
+--================================================================
+SCHEDULE
+
+
+-- Output to Restart file for t>0 (.UNRST)
+--     Restart file
+--      every step
+--     ------------
+RPTRST
+BASIC=2 /
+
+
+-- Location of wellhead and pressure gauge
+--      Well  Well   Location   BHP    Pref.
+--      name  group   I    J   datum   phase
+--     -----  ----    -    -   -----   -----
+WELSPECS
+PROD GR1 1 1 1* OIL /
+
+/
+
+
+-- Completion interval
+--      Well   Location  Interval  Status           Well
+--      name    I    J    K1  K2   O or S            ID
+--      ----    -    -    --  --   ------          ------
+COMPDAT
+PROD 1 1 1 3 OPEN 2 1*  0.667 5* /
+
+/
+
+-- Production control
+--  Well  Status  Control    Oil   Wat   Gas    Liq  Resv   BHP
+--  name           mode     rate  rate  rate   rate  rate  limit
+--  ----  ------  ------    ----  ----  ----   ----  ----  -----
+WCONPROD
+PROD OPEN LRAT 1* 1* 1* 10000 1* 2000.0000 /
+/
+
+
+
+
+
+WELSPECS
+INJ GR2 5 5 1* WATER /
+
+/
+
+COMPDAT
+
+INJ 5 5 1 3 OPEN 2 1*  0.667 5* /
+
+/
+
+-- Injection control
+--  Well  Fluid  Status  Control   Surf   Resv    Voidage   BHP
+--  NAME  TYPE            mode     rate   rate  frac flag  limit
+--  ----  -----  ------  -------   ----   ----  ---- ----  -----
+
+WCONINJ
+INJ WATER OPEN RATE 11000  3* 10000/
+/
+
+-- Number and size (days) of timesteps
+TSTEP
+10*200/
+/
+
+END
